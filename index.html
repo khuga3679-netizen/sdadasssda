@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบสุขภาพ & ยา</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --teal-dark: #0a4a5c;
+    --teal: #1a7a8a;
+    --teal-light: #e6f4f7;
+    --mint: #d0eee9;
+    --white: #ffffff;
+    --slate: #3d5a66;
+    --text: #1a2e36;
+    --muted: #6b8a96;
+    --correct: #1a8c5a;
+    --correct-bg: #e6f6ef;
+    --wrong: #c0392b;
+    --wrong-bg: #fdecea;
+    --amber: #e8a020;
+    --amber-bg: #fff8ec;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: linear-gradient(135deg, #0a4a5c 0%, #1a7a8a 50%, #2a9aaa 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px 40px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    color: white;
+  }
+  .header-icon { font-size: 2.4rem; margin-bottom: 6px; }
+  .header h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: 0.3px; }
+  .header p { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 100px;
+    height: 8px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: #7de8c8;
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.82rem;
+    margin-bottom: 18px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    overflow: hidden;
+  }
+
+  .card-body { padding: 28px 28px 24px; }
+
+  /* Question header strip */
+  .q-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .q-text {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+
+  /* Table in question */
+  .q-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #d4e8ec;
+  }
+  .q-table th {
+    background: var(--teal-dark);
+    color: white;
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .q-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid #e8f2f4;
+  }
+  .q-table tr:last-child td { border-bottom: none; }
+  .q-table tr:nth-child(even) td { background: var(--teal-light); }
+
+  /* Info box */
+  .info-box {
+    background: var(--amber-bg);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 18px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 2px solid #d8ecf0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    background: #fafeff;
+    text-align: left;
+    font-size: 0.97rem;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: var(--teal-light);
+    transform: translateY(-1px);
+  }
+  .opt-key {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .opt-text { line-height: 1.5; padding-top: 2px; }
+
+  .opt.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .opt.correct .opt-key { background: var(--correct); color: white; }
+
+  .opt.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .opt.wrong .opt-key { background: var(--wrong); color: white; }
+
+  .opt:disabled { cursor: not-allowed; }
+
+  /* Feedback */
+  .feedback {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--correct-bg); color: #145a38; border-left: 3px solid var(--correct); }
+  .feedback.bad { background: var(--wrong-bg); color: #891f1f; border-left: 3px solid var(--wrong); }
+
+  /* Card footer */
+  .card-footer {
+    padding: 16px 28px 22px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn-next {
+    display: none;
+    background: var(--teal-dark);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 26px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: var(--teal); }
+  .btn-next.show { display: inline-block; }
+
+  /* Result screen */
+  .result {
+    display: none;
+    text-align: center;
+    padding: 40px 28px 36px;
+  }
+  .result.show { display: block; }
+  .result-icon { font-size: 3rem; margin-bottom: 10px; }
+  .result h2 { font-size: 1.6rem; font-weight: 700; color: var(--teal-dark); margin-bottom: 6px; }
+  .result-score {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--teal-dark);
+    margin: 16px 0 4px;
+  }
+  .result-total { font-size: 1rem; color: var(--muted); margin-bottom: 20px; }
+  .result-msg { font-size: 1rem; color: var(--slate); line-height: 1.6; margin-bottom: 28px; }
+
+  .grade-bar-wrap {
+    background: #e8f4f6;
+    border-radius: 100px;
+    height: 14px;
+    margin: 0 auto 8px;
+    max-width: 340px;
+    overflow: hidden;
+  }
+  .grade-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #1a7a8a, #7de8c8);
+    border-radius: 100px;
+    transition: width 1s ease;
+  }
+
+  .btn-restart {
+    background: var(--teal-dark);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 36px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-restart:hover { background: var(--teal); }
+
+  /* Streak counter */
+  .streak {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .streak-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: background 0.3s;
+  }
+  .streak-dot.correct { background: #7de8c8; }
+  .streak-dot.wrong { background: #ff9090; }
+
+  @media (max-width: 480px) {
+    .card-body { padding: 20px 18px 18px; }
+    .card-footer { padding: 12px 18px 18px; }
+    .q-text { font-size: 0.97rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div class="header-icon">🏥</div>
+    <h1>แบบทดสอบสุขภาพและยาเบื้องต้น</h1>
+    <p>ทดสอบความรู้ NCDs · การใช้ยา · สุขภาพพื้นฐาน</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+  </div>
+  <div class="progress-label">
+    <span id="progressText">ข้อที่ 1 จาก 20</span>
+    <span id="scoreText">คะแนน: 0</span>
+  </div>
+
+  <!-- Streak dots -->
+  <div class="streak" id="streakDots"></div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-body" id="quizBody">
+      <!-- Injected by JS -->
+    </div>
+    <div class="card-footer" id="cardFooter">
+      <button class="btn-next" id="btnNext">ข้อถัดไป →</button>
+    </div>
+
+    <!-- Result -->
+    <div class="result" id="resultScreen">
+      <div class="result-icon" id="resultIcon"></div>
+      <h2>ผลการทดสอบ</h2>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-total" id="resultTotal"></div>
+      <div class="grade-bar-wrap"><div class="grade-bar" id="gradeBar" style="width:0%"></div></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <button class="btn-restart" onclick="restart()">🔄 ทำแบบทดสอบอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "ข้อใดเป็นลักษณะสำคัญที่ทำให้โรคหนึ่งถูกจัดเป็น NCDs",
+    options: [
+      "เกิดจากเชื้อโรคเท่านั้น",
+      "สามารถแพร่จากคนสู่คนได้",
+      "ไม่ติดต่อจากคนสู่คนโดยตรง และมักดำเนินโรคเป็นเวลานาน",
+      "ต้องรักษาด้วยยาปฏิชีวนะ"
+    ],
+    answer: 2,
+    explain: "NCDs (Non-Communicable Diseases) คือโรคไม่ติดต่อเรื้อรัง ที่ไม่แพร่จากคนสู่คน และมักดำเนินโรคเป็นระยะเวลานาน เช่น เบาหวาน ความดันโลหิตสูง โรคหัวใจ"
+  },
+  {
+    id: 2,
+    text: "ประชากร 4 กลุ่มมีข้อมูลดังนี้ หากติดตาม 20 ปี กลุ่มใดมีแนวโน้มเสียชีวิตจาก NCDs มากที่สุด",
+    table: {
+      headers: ["กลุ่ม","สูบบุหรี่","ออกกำลังกาย","BMI เฉลี่ย","อายุเฉลี่ย"],
+      rows: [
+        ["A","ต่ำ","สูง","22","25"],
+        ["B","สูง","สูง","22","25"],
+        ["C","ต่ำ","ต่ำ","31","25"],
+        ["D","ต่ำ","สูง","22","70"]
+      ]
+    },
+    options: ["กลุ่ม A","กลุ่ม B","กลุ่ม C","กลุ่ม D"],
+    answer: 3,
+    explain: "กลุ่ม D มีอายุเฉลี่ย 70 ปี ซึ่งเป็นปัจจัยเสี่ยงที่สำคัญที่สุด แม้จะมีพฤติกรรมสุขภาพที่ดี แต่การติดตาม 20 ปีจะทำให้กลุ่มนี้มีอายุ ~90 ปี ซึ่งมีความเสี่ยงสะสมสูงมาก"
+  },
+  {
+    id: 3,
+    text: "นาย ก: สูบบุหรี่ / BMI 21 / ความดันปกติ\nนาย ข: ไม่สูบบุหรี่ / BMI 34 / ความดันสูง\n\nใครเสี่ยง NCDs มากกว่า",
+    options: ["นาย ก","นาย ข","เสี่ยงเท่ากัน","สรุปไม่ได้จากข้อมูลที่มี"],
+    answer: 1,
+    explain: "นาย ข มีปัจจัยเสี่ยงสะสมมากกว่า คือ BMI 34 (อ้วน) และความดันสูง ซึ่งเป็นปัจจัยเสี่ยงหลักของโรคหัวใจ เบาหวาน และหลอดเลือด"
+  },
+  {
+    id: 4,
+    text: "โรงพยาบาลแห่งหนึ่งรายงานว่า จำนวนผู้ป่วยโรคหัวใจเพิ่มขึ้น 30% แต่จำนวนผู้เสียชีวิตจากโรคหัวใจลดลง 20%\n\nข้อใดเป็นข้อสรุปที่ถูกต้องที่สุด",
+    options: [
+      "คนเป็นโรคหัวใจมากขึ้น สุขภาพประชาชนแย่ลงแน่นอน",
+      "โรคหัวใจรุนแรงขึ้น",
+      "อาจเกิดจากการตรวจพบโรคเร็วขึ้นและรักษาได้ดีขึ้น",
+      "โรคหัวใจหายขาดแล้ว"
+    ],
+    answer: 2,
+    explain: "ข้อมูลสองชุดนี้ไม่ขัดแย้งกัน การตรวจพบเร็วขึ้นทำให้ตัวเลขผู้ป่วยเพิ่ม แต่การรักษาที่ดีขึ้นทำให้อัตราตายลดลง ซึ่งเป็นสัญญาณที่ดี"
+  },
+  {
+    id: 5,
+    text: "บนฉลากยามีข้อความว่า Paracetamol 500 mg\n\nเลข 500 mg หมายถึงอะไร",
+    options: [
+      "น้ำหนักผู้ป่วยที่ใช้ยา",
+      "ปริมาณตัวยาสำคัญในยา 1 เม็ด",
+      "จำนวนเม็ดยาในกล่อง",
+      "อายุของยา"
+    ],
+    answer: 1,
+    explain: "ตัวเลข mg บนฉลากยาหมายถึงปริมาณ (ขนาด) ของตัวยาสำคัญที่บรรจุอยู่ในยา 1 เม็ด หรือ 1 หน่วยยา"
+  },
+  {
+    id: 6,
+    text: "หากฉลากยาระบุว่า วันหมดอายุ EXP 05/2028\n\nหมายความว่าอะไร",
+    options: [
+      "ผลิตเดือนพฤษภาคม 2028",
+      "ควรใช้ก่อนสิ้นเดือนพฤษภาคม 2028",
+      "ซื้อเดือนพฤษภาคม 2028",
+      "เปิดใช้เดือนพฤษภาคม 2028"
+    ],
+    answer: 1,
+    explain: "EXP (Expiry Date) หมายถึงวันหมดอายุ ยาควรใช้ให้หมดก่อนสิ้นเดือนที่ระบุ หลังจากนั้นไม่ควรใช้เพราะประสิทธิภาพของยาอาจลดลง"
+  },
+  {
+    id: 7,
+    text: "ฉลากยาระบุว่า รับประทานเมื่อมีอาการปวด ทุก 4–6 ชั่วโมง และไม่เกิน 4 เม็ดต่อวัน\n\nผู้ป่วยรับประทานยาเวลา 08:00 / 12:00 / 16:00 / 20:00\n\nการรับประทานยานี้ถูกต้องหรือไม่",
+    options: [
+      "ถูกต้อง เพราะห่างกัน 4 ชั่วโมงและไม่เกิน 4 เม็ดต่อวัน",
+      "ไม่ถูกต้อง เพราะกินใกล้กันเกินไป",
+      "ไม่ถูกต้อง เพราะกินเกิน 4 เม็ดต่อวัน",
+      "ไม่ถูกต้อง เพราะไม่ควรกินยาตอนค่ำ"
+    ],
+    answer: 0,
+    explain: "การกินยาทุก 4 ชั่วโมง (08:00, 12:00, 16:00, 20:00) อยู่ภายในช่วง 4–6 ชั่วโมงที่กำหนด และรวมเป็น 4 เม็ดพอดี ไม่เกินขนาดสูงสุดต่อวัน จึงถูกต้อง"
+  },
+  {
+    id: 8,
+    text: "ฉลากยาระบุ: เก็บที่อุณหภูมิไม่เกิน 25°C\n\nนักเรียน A เก็บยาในห้องแอร์ 22°C\nนักเรียน B เก็บยาในตู้เย็น 4°C\nนักเรียน C เก็บยาในรถยนต์กลางแดด\n\nข้อใดสรุปได้ถูกต้องที่สุด",
+    options: [
+      "A ถูก B ผิด C ผิด",
+      "A ถูก B ถูก C ผิด",
+      "A ผิด B ถูก C ผิด",
+      "ทุกคนทำถูกหมด"
+    ],
+    answer: 1,
+    explain: "22°C และ 4°C ล้วนไม่เกิน 25°C จึงตรงตามฉลาก ส่วนรถกลางแดดอุณหภูมิอาจสูงถึง 60–80°C ซึ่งทำลายตัวยา"
+  },
+  {
+    id: 9,
+    text: "ฉลากยาระบุว่า ยานี้อาจทำให้ง่วงซึม\n\nวันหนึ่งเขา กินยา 1 เม็ด / ดื่มกาแฟ 2 แก้ว / ขับรถกลับบ้าน\nแล้วสรุปว่า \"กาแฟช่วยแก้ง่วง ดังนั้นยานี้ไม่อันตรายต่อการขับรถ\"\n\nข้อใดถูกต้องที่สุด",
+    options: [
+      "ถูก เพราะกาแฟลดความง่วง",
+      "ถูก เพราะฉลากไม่ได้ห้ามขับรถ",
+      "ไม่ถูก เพราะการลดอาการง่วงไม่ได้แปลว่าความสามารถในการขับรถกลับสู่ปกติ",
+      "ไม่ถูก เพราะกาแฟทำให้ยาเสื่อม"
+    ],
+    answer: 2,
+    explain: "กาแฟอาจลดความรู้สึกง่วง แต่ไม่ได้ทำให้สมรรถนะการขับรถกลับสู่ปกติ ยาอาจยังส่งผลต่อการตอบสนองและการตัดสินใจโดยที่ไม่รู้สึกตัว"
+  },
+  {
+    id: 10,
+    text: "หมอสั่งยา: รับประทานครั้งละ 2 เม็ด วันละ 3 ครั้ง\nในกล่องมี 60 เม็ด / แพทย์สั่งใช้ 14 วัน\n\nยาเพียงพอหรือไม่",
+    options: [
+      "ยาเพียงพอ",
+      "ยาขาด 12 เม็ด",
+      "ยาขาด 24 เม็ด",
+      "ยาเหลือ 18 เม็ด"
+    ],
+    answer: 2,
+    explain: "ต้องใช้ยา = 2 เม็ด × 3 ครั้ง × 14 วัน = 84 เม็ด มียาเพียง 60 เม็ด จึงขาด 84 − 60 = 24 เม็ด"
+  },
+  {
+    id: 11,
+    text: "นักเรียน 2 คนมีอาการปวดหัว\n\nคน A: นอนเพียง 3 ชั่วโมง\nคน B: ศีรษะกระแทกพื้นเมื่อ 1 ชั่วโมงก่อน\n\nทั้งคู่ขอกิน Paracetamol ข้อใดถูกต้องที่สุด",
+    options: [
+      "ทั้งคู่ควรกินทันที",
+      "คน A ควรกิน / คน B ควรประเมินอาการเพิ่มเติม",
+      "คน B ควรกิน / คน A ไม่ควร",
+      "ทั้งคู่ไม่ควรกิน"
+    ],
+    answer: 1,
+    explain: "คน A ปวดหัวจากการนอนน้อยสามารถรับ Paracetamol ได้ แต่คน B มีประวัติศีรษะกระแทก อาจมีการบาดเจ็บภายใน ควรประเมินอาการอย่างละเอียดก่อนและพิจารณาพบแพทย์"
+  },
+  {
+    id: 12,
+    text: "ยาเม็ด 500 mg / รับประทานครั้งละ 10 mg/kg\n\nเด็กหนัก 32 kg ควรได้รับยาเท่าใด",
+    options: ["160 mg","320 mg","500 mg","1,000 mg"],
+    answer: 1,
+    explain: "ขนาดยา = 10 mg/kg × 32 kg = 320 mg ซึ่งน้อยกว่าขนาดเม็ด 500 mg ดังนั้นไม่ควรให้ยาเต็มเม็ด ควรปรึกษาเภสัชกรหรือแพทย์"
+  },
+  {
+    id: 13,
+    text: "ในบ้านมีเพียงยาลดกรดและ Paracetamol ลูกชายกล่าวว่า \"ยาสามัญประจำบ้านรักษาโรคทั่วไปได้ ดังนั้นกินอะไรก็ได้ก่อน\"\n\nข้อใดถูกต้องที่สุด",
+    options: [
+      "ถูก เพราะยาสามัญปลอดภัยเสมอ",
+      "ถูก เพราะปวดท้องไม่อันตราย",
+      "ไม่ถูก เพราะอาการปวดท้องรุนแรงอาจเป็นภาวะฉุกเฉินที่ต้องพบแพทย์",
+      "ไม่ถูก เพราะยาสามัญประจำบ้านทุกชนิดห้ามใช้"
+    ],
+    answer: 2,
+    explain: "อาการปวดท้องอาจเป็นสัญญาณของภาวะฉุกเฉิน เช่น ไส้ติ่งอักเสบ หรือเลือดออกในทางเดินอาหาร การกินยาเองโดยไม่ทราบสาเหตุที่แน่ชัดอาจทำให้วินิจฉัยโรคได้ยากขึ้น"
+  },
+  // ข้อ 14 (ซ้ำจากไฟล์)
+  {
+    id: 14,
+    text: "ยาเม็ด 500 mg / รับประทานครั้งละ 10 mg/kg\n\nเด็กหนัก 32 kg ควรได้รับยาเท่าใด (ทบทวน)",
+    options: ["160 mg","320 mg","500 mg","1,000 mg"],
+    answer: 1,
+    explain: "ขนาดยา = 10 mg/kg × 32 kg = 320 mg ซึ่งน้อยกว่าขนาดเม็ด 500 mg จึงต้องปรึกษาเภสัชกรเพื่อหายาในขนาดที่เหมาะสม"
+  },
+  // ข้อ 15 (ซ้ำจากไฟล์)
+  {
+    id: 15,
+    text: "ในบ้านมีเพียงยาลดกรดและ Paracetamol ลูกชายกล่าวว่า \"ยาสามัญประจำบ้านรักษาโรคทั่วไปได้ ดังนั้นกินอะไรก็ได้ก่อน\"\n\nข้อใดถูกต้องที่สุด (ทบทวน)",
+    options: [
+      "ถูก เพราะยาสามัญปลอดภัยเสมอ",
+      "ถูก เพราะปวดท้องไม่อันตราย",
+      "ไม่ถูก เพราะอาการปวดท้องรุนแรงอาจเป็นภาวะฉุกเฉินที่ต้องพบแพทย์",
+      "ไม่ถูก เพราะยาสามัญประจำบ้านทุกชนิดห้ามใช้"
+    ],
+    answer: 2,
+    explain: "อาการปวดท้องรุนแรง เช่น ปวดเฉียบพลัน มีไข้ หรือปวดตำแหน่งเดิมซ้ำ ๆ ควรพบแพทย์เพื่อวินิจฉัยที่ถูกต้อง ไม่ควรบดบังอาการด้วยการใช้ยาเอง"
+  },
+  // ข้อเพิ่มเติม 5 ข้อ
+  {
+    id: 16,
+    text: "ข้อใดเป็นปัจจัยเสี่ยงที่ \"ปรับเปลี่ยนได้\" (Modifiable Risk Factor) ของโรค NCDs",
+    options: [
+      "อายุที่เพิ่มขึ้น",
+      "เพศกำเนิด",
+      "พันธุกรรมครอบครัว",
+      "พฤติกรรมการสูบบุหรี่"
+    ],
+    answer: 3,
+    explain: "ปัจจัยเสี่ยงที่ปรับเปลี่ยนได้ คือพฤติกรรมที่คนเราควบคุมได้ เช่น การสูบบุหรี่ การดื่มแอลกอฮอล์ การรับประทานอาหาร และการออกกำลังกาย ส่วนอายุ เพศ และพันธุกรรมเป็นปัจจัยที่เปลี่ยนไม่ได้"
+  },
+  {
+    id: 17,
+    text: "ขนาดสูงสุดของ Paracetamol สำหรับผู้ใหญ่ที่แนะนำต่อวันคือเท่าใด",
+    options: [
+      "1,000 mg ต่อวัน",
+      "2,000 mg ต่อวัน",
+      "4,000 mg ต่อวัน",
+      "8,000 mg ต่อวัน"
+    ],
+    answer: 2,
+    explain: "ขนาด Paracetamol สูงสุดที่แนะนำสำหรับผู้ใหญ่คือ 4,000 mg ต่อวัน (4 g/day) หรือ 8 เม็ด ขนาด 500 mg การเกินขนาดนี้อาจทำให้ตับได้รับความเสียหายอย่างรุนแรง"
+  },
+  {
+    id: 18,
+    text: "ฉลากอาหารระบุว่า \"น้ำตาล 12 กรัม ต่อ 100 กรัม\"\n\nหากรับประทานอาหารนี้ 250 กรัม จะได้รับน้ำตาลกี่กรัม",
+    options: ["12 กรัม","24 กรัม","30 กรัม","36 กรัม"],
+    answer: 2,
+    explain: "คำนวณ: (12 ÷ 100) × 250 = 30 กรัม ซึ่งเทียบเท่ากับน้ำตาลประมาณ 7.5 ช้อนชา มากกว่าที่ WHO แนะนำต่อวัน (25 กรัม)"
+  },
+  {
+    id: 19,
+    text: "ค่า BMI เท่าใดที่จัดว่า \"อ้วน\" (Obese) ตามเกณฑ์สากลขององค์การอนามัยโลก (WHO)",
+    options: [
+      "BMI มากกว่า 23 kg/m²",
+      "BMI มากกว่า 25 kg/m²",
+      "BMI มากกว่า 30 kg/m²",
+      "BMI มากกว่า 35 kg/m²"
+    ],
+    answer: 2,
+    explain: "WHO กำหนดว่า BMI ≥ 30 kg/m² คือภาวะอ้วน (Obesity) ส่วน 25–29.9 คือน้ำหนักเกิน (Overweight) อย่างไรก็ตามเกณฑ์เอเชียอาจใช้ BMI ≥ 25 เป็นเกณฑ์อ้วน"
+  },
+  {
+    id: 20,
+    text: "ข้อใดเป็นวิธีที่ถูกต้องในการล้างมือเพื่อป้องกันการแพร่กระจายเชื้อโรค",
+    options: [
+      "ล้างด้วยน้ำเปล่าอย่างน้อย 5 วินาที",
+      "ใช้เจลแอลกอฮอล์แทนสบู่ได้เสมอ",
+      "ล้างด้วยสบู่และน้ำอย่างน้อย 20 วินาที ให้ทั่วทุกซอก",
+      "ล้างมือเฉพาะก่อนรับประทานอาหารเท่านั้น"
+    ],
+    answer: 2,
+    explain: "CDC และ WHO แนะนำให้ล้างมือด้วยสบู่และน้ำอย่างน้อย 20 วินาที ให้ครอบคลุมทุกพื้นที่ของมือ ส่วนเจลแอลกอฮอล์ใช้ได้เมื่อมือไม่มีสิ่งสกปรกที่มองเห็น"
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+const results = [];
+
+function buildStreakDots() {
+  const container = document.getElementById('streakDots');
+  container.innerHTML = '';
+  questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot';
+    dot.id = `dot-${i}`;
+    container.appendChild(dot);
+  });
+}
+
+function updateProgress() {
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `ข้อที่ ${current + 1} จาก ${questions.length}`;
+  document.getElementById('scoreText').textContent = `คะแนน: ${score}`;
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  updateProgress();
+
+  let html = `<div class="q-label">📋 ข้อที่ ${q.id}</div>`;
+  html += `<div class="q-text">${q.text.replace(/\n/g, '<br>')}</div>`;
+
+  if (q.table) {
+    html += '<table class="q-table"><thead><tr>';
+    q.table.headers.forEach(h => { html += `<th>${h}</th>`; });
+    html += '</tr></thead><tbody>';
+    q.table.rows.forEach(row => {
+      html += '<tr>';
+      row.forEach(cell => { html += `<td>${cell}</td>`; });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+  }
+
+  if (q.info) {
+    html += `<div class="info-box">${q.info}</div>`;
+  }
+
+  html += '<div class="options">';
+  const keys = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    html += `<button class="opt" id="opt-${i}" onclick="choose(${i})">
+      <span class="opt-key">${keys[i]}</span>
+      <span class="opt-text">${opt}</span>
+    </button>`;
+  });
+  html += '</div>';
+  html += `<div class="feedback" id="feedback"></div>`;
+
+  document.getElementById('quizBody').innerHTML = html;
+  document.getElementById('btnNext').classList.remove('show');
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const isCorrect = idx === q.answer;
+
+  if (isCorrect) score++;
+
+  results.push(isCorrect);
+  const dot = document.getElementById(`dot-${current}`);
+  if (dot) dot.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(o => o.disabled = true);
+
+  opts[q.answer].classList.add('correct');
+  if (!isCorrect) opts[idx].classList.add('wrong');
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'bad');
+  fb.innerHTML = (isCorrect ? '✅ ถูกต้อง! ' : '❌ ไม่ถูกต้อง ') + q.explain;
+
+  document.getElementById('scoreText').textContent = `คะแนน: ${score}`;
+
+  const btnNext = document.getElementById('btnNext');
+  btnNext.classList.add('show');
+  btnNext.textContent = current < questions.length - 1 ? 'ข้อถัดไป →' : 'ดูผลคะแนน 🎉';
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+});
+
+function showResult() {
+  document.getElementById('quizBody').innerHTML = '';
+  document.getElementById('cardFooter').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+
+  const pct = Math.round((score / questions.length) * 100);
+  let icon, msg;
+  if (pct >= 90) { icon = '🏆'; msg = 'ยอดเยี่ยมมาก! คุณมีความรู้ด้านสุขภาพในระดับสูงมาก'; }
+  else if (pct >= 70) { icon = '🌟'; msg = 'ดีมาก! ความรู้ด้านสุขภาพของคุณอยู่ในเกณฑ์ดี'; }
+  else if (pct >= 50) { icon = '👍'; msg = 'ผ่านเกณฑ์! แต่ยังมีบางเรื่องที่ควรศึกษาเพิ่มเติม'; }
+  else { icon = '📚'; msg = 'ยังต้องศึกษาเพิ่มเติม ลองทำแบบทดสอบอีกครั้งหลังทบทวน'; }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = `${score}/${questions.length}`;
+  document.getElementById('resultTotal').textContent = `คิดเป็น ${pct}% ของคะแนนทั้งหมด`;
+  document.getElementById('resultMsg').textContent = msg;
+
+  const result = document.getElementById('resultScreen');
+  result.classList.add('show');
+
+  setTimeout(() => {
+    document.getElementById('gradeBar').style.width = pct + '%';
+  }, 200);
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  answered = false;
+  results.length = 0;
+  document.getElementById('cardFooter').style.display = '';
+  document.getElementById('resultScreen').classList.remove('show');
+  buildStreakDots();
+  renderQuestion();
+}
+
+// Init
+buildStreakDots();
+renderQuestion();
+</script>
+</body>
+</html>
